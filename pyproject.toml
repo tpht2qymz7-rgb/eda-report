@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eda-report"
+version = "0.1.0"
+description = "CLI and helpers for exploratory data analysis reports."
+requires-python = ">=3.10"
+
+[project.scripts]
+eda-report = "eda_report.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["eda_report*"]

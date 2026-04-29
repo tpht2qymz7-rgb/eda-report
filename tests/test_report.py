@@ -29,13 +29,13 @@ def df() -> pd.DataFrame:
 class TestGenerateMarkdownReport:
     def test_creates_md_file(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """The markdown report file is created at the expected path."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         assert Path(path).exists()
         assert path.endswith("eda_report.md")
 
     def test_contains_all_top_level_sections(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """Every major section heading is present in the report."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         # "可视化" is only included when plots are provided
@@ -52,7 +52,7 @@ class TestGenerateMarkdownReport:
 
     def test_contains_data_overview_tables(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """The data overview section contains shape info and column details."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "行数" in content
@@ -64,7 +64,7 @@ class TestGenerateMarkdownReport:
 
     def test_contains_descriptive_stats(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """Descriptive statistics table is rendered."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         stat_labels = ["age", "income", "mean", "std", "skew", "kurtosis"]
@@ -73,7 +73,7 @@ class TestGenerateMarkdownReport:
 
     def test_contains_data_quality(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """Data quality section contains missing-value and dtype information."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "缺失" in content
@@ -81,7 +81,7 @@ class TestGenerateMarkdownReport:
 
     def test_contains_normality_test(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """Normality test results table is present."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "Shapiro-Wilk" in content
@@ -89,7 +89,7 @@ class TestGenerateMarkdownReport:
 
     def test_contains_correlation_analysis(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """Correlation matrix is included."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "Pearson" in content
@@ -97,7 +97,7 @@ class TestGenerateMarkdownReport:
 
     def test_contains_hypothesis_tests(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """All three hypothesis tests are included."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "配对 t 检验" in content
@@ -109,7 +109,7 @@ class TestGenerateMarkdownReport:
 
     def test_hypothesis_tests_have_values(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """Hypothesis test results contain actual numeric values."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         # All three should have p-values and significance markers
@@ -123,7 +123,7 @@ class TestGenerateMarkdownReport:
             "histogram": "/tmp/plots/hist.png",
             "heatmap": "/tmp/plots/heatmap.png",
         }
-        path = generate_markdown_report(df, output_dir=str(tmp_path), plots=plots)
+        path = generate_markdown_report(df, output_dir=str(tmp_path), plots=plots, language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "hist.png" in content
@@ -134,7 +134,7 @@ class TestGenerateMarkdownReport:
         self, df: pd.DataFrame, tmp_path: Path
     ) -> None:
         """When no plots dict is given, the visualisation section is absent."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path), plots=None)
+        path = generate_markdown_report(df, output_dir=str(tmp_path), plots=None, language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         # The heading for visualisation should not exist when plots is None.
@@ -143,13 +143,13 @@ class TestGenerateMarkdownReport:
     def test_output_dir_created(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """The output directory is created if it does not exist."""
         nested = tmp_path / "some" / "nested" / "dir"
-        path = generate_markdown_report(df, output_dir=str(nested))
+        path = generate_markdown_report(df, output_dir=str(nested), language="zh")
         assert Path(path).parent.exists()
         assert Path(path).exists()
 
     def test_timestamp_in_report(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """A generation timestamp is included in the report."""
-        path = generate_markdown_report(df, output_dir=str(tmp_path))
+        path = generate_markdown_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
         assert "生成时间" in content
 
@@ -162,13 +162,13 @@ class TestGenerateMarkdownReport:
 class TestGenerateHTMLReport:
     def test_creates_html_file(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """The HTML report file is created at the expected path."""
-        path = generate_html_report(df, output_dir=str(tmp_path))
+        path = generate_html_report(df, output_dir=str(tmp_path), language="zh")
         assert Path(path).exists()
         assert path.endswith("eda_report.html")
 
     def test_contains_html_structure(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """The HTML file has proper HTML document structure."""
-        path = generate_html_report(df, output_dir=str(tmp_path))
+        path = generate_html_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "<!DOCTYPE html>" in content
@@ -180,7 +180,7 @@ class TestGenerateHTMLReport:
 
     def test_contains_markdown_content(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """Key content from the markdown report survives into HTML."""
-        path = generate_html_report(df, output_dir=str(tmp_path))
+        path = generate_html_report(df, output_dir=str(tmp_path), language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "数据概览" in content
@@ -195,7 +195,7 @@ class TestGenerateHTMLReport:
             "histogram": "/tmp/plots/hist.png",
             "heatmap": "/tmp/plots/heatmap.png",
         }
-        path = generate_html_report(df, output_dir=str(tmp_path), plots=plots)
+        path = generate_html_report(df, output_dir=str(tmp_path), plots=plots, language="zh")
         content = Path(path).read_text(encoding="utf-8")
 
         assert "/tmp/plots/hist.png" in content
@@ -204,6 +204,6 @@ class TestGenerateHTMLReport:
     def test_output_dir_created(self, df: pd.DataFrame, tmp_path: Path) -> None:
         """The output directory is created for HTML reports as well."""
         nested = tmp_path / "html" / "reports"
-        path = generate_html_report(df, output_dir=str(nested))
+        path = generate_html_report(df, output_dir=str(nested), language="zh")
         assert Path(path).parent.exists()
         assert Path(path).exists()

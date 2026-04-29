@@ -93,7 +93,7 @@ class TestCLIReport:
     def test_markdown_report(self, tmp_path: Path) -> None:
         result = _run_cli(
             "report", SAMPLE_CSV, "--output-dir", str(tmp_path),
-            "--format", "md",
+            "--format", "md", "--lang", "zh",
         )
         assert result.returncode == 0, result.stderr
         md_file = tmp_path / "eda_report.md"
@@ -112,7 +112,7 @@ class TestCLIReport:
     def test_html_report(self, tmp_path: Path) -> None:
         result = _run_cli(
             "report", SAMPLE_CSV, "--output-dir", str(tmp_path),
-            "--format", "html",
+            "--format", "html", "--lang", "zh",
         )
         assert result.returncode == 0, result.stderr
         html_file = tmp_path / "eda_report.html"
@@ -124,7 +124,7 @@ class TestCLIReport:
     def test_both_formats(self, tmp_path: Path) -> None:
         result = _run_cli(
             "report", SAMPLE_CSV, "--output-dir", str(tmp_path),
-            "--format", "both",
+            "--format", "both", "--lang", "zh",
         )
         assert result.returncode == 0, result.stderr
         assert (tmp_path / "eda_report.md").exists()
@@ -203,7 +203,7 @@ class TestFullPipeline:
         # ---- 4. Report ----
         from eda_report.report import generate_markdown_report
         md_path = generate_markdown_report(
-            df, output_dir=str(tmp_path), plots=plots,
+            df, output_dir=str(tmp_path), plots=plots, language="zh",
         )
         md_file = Path(md_path)
         assert md_file.exists()

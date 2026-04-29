@@ -1,0 +1,22 @@
+# EDA Report Pipeline Configuration
+# Override any setting here; CLI flags take precedence.
+
+report:
+  title: "Employee Survey EDA Report"
+  language: "en"                    # "en" or "zh"
+  output_format: "both"             # "md", "html", or "both"
+  output_dir: "eda_output"
+
+data:
+  sample_file: "sample_data/employee_survey.csv"
+
+analysis:
+  correlation_method: "pearson"     # pearson | spearman | kendall
+  normality_test: true
+  hypothesis_tests: true
+
+plots:
+  dpi: 100
+  style: "seaborn-v0_8"
+  figsize_width: 12
+  figsize_height: 10

@@ -8,7 +8,9 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import pandas as pd
+from tqdm import tqdm
 
+from eda_report.config import load_config
 from eda_report.load import load_data
 from eda_report.report import generate_html_report, generate_markdown_report
 from eda_report.stats import (
@@ -48,6 +50,11 @@ def _build_parser() -> argparse.ArgumentParser:
         action="count",
         default=0,
         help="Increase verbosity. Repeat for more detail.",
+    )
+    parser.add_argument(
+        "--config",
+        default=None,
+        help="Path to YAML config file.",
     )
 
     subparsers = parser.add_subparsers(dest="command")
@@ -107,14 +114,25 @@ def _build_parser() -> argparse.ArgumentParser:
     report_parser.add_argument("path", help="Path to the CSV file.")
     report_parser.add_argument(
         "--output-dir",
-        default="output",
+        default=None,
         help="Directory where reports and plots will be written.",
     )
     report_parser.add_argument(
         "--format",
         choices=("md", "html", "both"),
-        default="md",
+        default=None,
         help="Report format to generate.",
+    )
+    report_parser.add_argument(
+        "--lang",
+        choices=("en", "zh"),
+        default=None,
+        help="Report language (English or Chinese).",
+    )
+    report_parser.add_argument(
+        "--title",
+        default=None,
+        help="Custom report title.",
     )
     report_parser.set_defaults(func=_handle_report)
 
@@ -173,17 +191,35 @@ def _handle_ttest(args: argparse.Namespace) -> None:
 
 def _handle_report(args: argparse.Namespace) -> None:
     """Generate plots and report files, then print their paths."""
+    # Load config (with CLI overrides)
+    cfg = load_config(args.config)
+    output_dir = args.output_dir or cfg["report"]["output_dir"]
+    fmt = args.format or cfg["report"]["output_format"]
+    lang = args.lang or cfg["report"]["language"]
+    title = args.title or cfg["report"]["title"]
+
     df = _load_dataframe(args.path)
-    output_dir = Path(args.output_dir)
+    output_path = Path(output_dir)
+    output_path.mkdir(parents=True, exist_ok=True)
 
     LOGGER.info("Generating plots in %s", output_dir)
-    plots = generate_all_plots(df, output_dir=str(output_dir))
+    plots = generate_all_plots(df, output_dir=str(output_path))
 
     report_paths: list[str] = []
-    if args.format in {"md", "both"}:
-        report_paths.append(generate_markdown_report(df, output_dir=str(output_dir), plots=plots))
-    if args.format in {"html", "both"}:
-        report_paths.append(generate_html_report(df, output_dir=str(output_dir), plots=plots))
+    if fmt in {"md", "both"}:
+        report_paths.append(
+            generate_markdown_report(
+                df, output_dir=str(output_path), plots=plots,
+                language=lang, report_title=title,
+            )
+        )
+    if fmt in {"html", "both"}:
+        report_paths.append(
+            generate_html_report(
+                df, output_dir=str(output_path), plots=plots,
+                language=lang, report_title=title,
+            )
+        )
 
     print("Generated plots:")
     _print_mapping(plots)
